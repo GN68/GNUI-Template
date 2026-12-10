@@ -1,7 +1,7 @@
 -- this file makes specific directories only load on the host, 
 -- and avoids them from being uploaded, good for big libraries like GNUI
 
-if not host:isHost() then return end
+if not host:isHost() or not silly_backports then return end
 
 
 local DIRECTORIES = { "scripthost", "lib/GNUI" }
@@ -73,24 +73,24 @@ if host:isAvatarUploaded() then -- LOAD scripts from configAPI
 	require("scripthost.gui") -- UI bootstrapper
 	print("Host scripts loaded from cache")
 else -- SAVE scripts to configAPI
-	for key, dir in pairs(DIRECTORIES) do
-		for _, path in ipairs(listFiles(dir, true)) do
-			require(path)
-		end
-	end
-
 	local checksums = "return {"
 	local contents = {}
 	for _, path in pairs(paths) do
 		local content = silly_backports:getScript(path)
-		local checksum = calcChecksum(content)
+		if content then
+			local checksum = calcChecksum(content)
 
-		contents[path] = content
-		checksums = checksums .. '["' .. path .. '"]="' .. checksum .. '",'
+			contents[path] = content
+			checksums = checksums .. '["' .. path .. '"]="' .. checksum .. '",'
+			silly_backports:addScript(path, nil, "NBT")
+		end
 	end
 
 	checksums = checksums .. "}"
-	silly_backports:addScript("checksums", checksums)
+	silly_backports:addScript("checksums", checksums, "NBT")
 	config:save("content", contents)
+	if silly then
+		silly:updateAvatarSize()
+	end
 	print(#paths .. " Host scripts stored in cache")
 end
