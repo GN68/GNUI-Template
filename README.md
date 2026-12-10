@@ -10,14 +10,7 @@ GNUI heavily relies on [GS VScode Docs](https://github.com/GrandpaScout/FiguraRe
 # Setup
 
 - you must atleast have git installed
-- then run:
-
-```bash
-git clone --recurse-submodules https://github.com/GN68/GNUI-Template
-```
-
-but if you already git cloned and and came back crawling here, run these:
-
+- then run these after cloning/forking this repository to download GNUI as well:
 ```bash
 git submodule init
 git submodule update
