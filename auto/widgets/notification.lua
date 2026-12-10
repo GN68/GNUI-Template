@@ -1,0 +1,175 @@
+---@diagnostic disable: param-type-mismatch
+local GNUI = require("lib.GNUI.init")
+local screen = GNUI.getScreen()
+local tween = require("lib.GNtween")
+
+local WIDTH = 130
+local DURATION = 5
+
+local area = screen:parse {
+	layout = "VERTICAL",
+	pos = vec(5, 5),
+	size = vec(WIDTH, 0),
+	sizing = { "FIXED", "FIT" },
+	name = "notification",
+	childAlign=vec(1,0)
+}
+
+---@class GN.Notification
+---@field box GNUI.Box
+local NotifAPI = {}
+NotifAPI.__index = NotifAPI
+
+function NotifAPI:setTitle(title)
+	self.box:getChild("title"):setText(title)
+end
+
+---@param iconText string
+---@return GN.Notification
+function NotifAPI:setIcon(iconText)
+	self.box:getChild("icon"):setText(iconText)
+	return self
+end
+
+---@param message string
+---@return GN.Notification
+function NotifAPI:setMessage(message)
+	self.box:getChild("message"):setText(message)
+	return self
+end
+
+---@param message string
+---@return GN.Notification
+function NotifAPI:setMessage(message)
+	self.box:getChild("message"):setText(message)
+	return self
+end
+
+function NotifAPI:exit()
+	tween.new {
+		from = 0,
+		to = WIDTH,
+		duration = 0.2,
+		easing = "inCubic",
+		tick = function(v, t)
+			self.box:setOffsetPos(v, 0)
+		end,
+		onFinish = function ()
+			self.box:free()
+		end
+	}
+end
+
+---@param duration number?
+---@return GN.Notification
+function NotifAPI:timeout(duration)
+	local middle = self.box:getChild("middle")
+	
+	local bar = middle:parse({
+		style = "white",
+		color = vectors.hexToRGB("#99e65f"),
+		size = vec(0, 5000),
+		sizing="FIXED",
+	})
+	
+	tween.new {
+		from = 1,
+		to = 0,
+		duration = duration or DURATION,
+		tick = function(v, t)
+			local width = middle:getFinalSize()
+			---@diagnostic disable-next-line: param-type-mismatch
+			bar:setSize(width.x * v, 1)
+		end,
+		onFinish = function()
+			self:exit()
+		end,
+	}
+	return self
+end
+
+---@param message string
+---@param title string?
+---@param icon string?
+---@param manual boolean?
+---@return GN.Notification
+function notify(message, title, icon, manual)
+	title = title or "Heads up"
+	icon = icon or ":warning:"
+	local notification = area:parse {
+		layout = "VERTICAL",
+
+		style = "opaque",
+		sizing = { "FIXED", "FIT" },
+		minSize = vec(WIDTH,0),
+		pos = vec(5, 5),
+		{
+			{
+				layout = "HORIZONTAL",
+				minSize=vec(WIDTH,0),
+				sizing = { "FIXED", "FIT" },
+				{
+					{
+						type = "button",
+						sizing = { "FIXED", "FIT" },
+						style = "secondary",
+						text = icon,
+						minSize = vec(7, 7),
+						wrapText = false,
+						name="icon"
+					},
+					{
+						type = "button",
+						style = "secondary",
+						minSize = vec(WIDTH-7,0),
+						textAlign = vec(-1, 0),
+						sizing = { "FIXED", "FIT" },
+						text = title,
+						wrapText = false,
+						name="title"
+					},
+				},
+			},
+			{
+				sizing = { "FIXED", "FIT" },
+				name = "middle",
+				size = vec(WIDTH,0),
+			},
+			{
+				sizing = { "FIXED", "FIT" },
+				text = message,
+				size = vec(WIDTH,0),
+				name="message",
+				wrapText = true,
+				padding = vec(1, 0, 1, 1),
+			},
+		},
+	}
+	
+	local self = setmetatable({box=notification},NotifAPI)
+
+	tween.new {
+		from = WIDTH,
+		to = 0,
+		duration = 0.2,
+		easing = "outCubic",
+		tick = function(v, t)
+			notification:setOffsetPos(v, 0)
+		end,
+	}
+
+	if not manual then
+		self:timeout()
+	end
+	
+	return self
+end
+local function updateNotifPos()
+	area:setPos(screen:getFinalSize().x-WIDTH,32)
+end
+
+
+
+screen.SIZE_CHANGED:register(function (size)
+	updateNotifPos()
+end)
