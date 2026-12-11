@@ -6,6 +6,8 @@ local tween = require("lib.GNtween")
 local WIDTH = 130
 local DURATION = 5
 
+local API = {}
+
 local area = screen:parse {
 	layout = "VERTICAL",
 	pos = vec(5, 5),
@@ -93,7 +95,7 @@ end
 ---@param icon string?
 ---@param manual boolean?
 ---@return GN.Notification
-function notify(message, title, icon, manual)
+function API.notify(message, title, icon, manual)
 	title = title or "Heads up"
 	icon = icon or ":warning:"
 	local notification = area:parse {
@@ -173,3 +175,5 @@ end
 screen.SIZE_CHANGED:register(function (size)
 	updateNotifPos()
 end)
+
+return API

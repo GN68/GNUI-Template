@@ -70,7 +70,6 @@ if host:isAvatarUploaded() then -- LOAD scripts from configAPI
 		end
 	end
 
-	require("scripthost.gui") -- UI bootstrapper
 	print("Host scripts loaded from cache")
 else -- SAVE scripts to configAPI
 	local checksums = "return {"
